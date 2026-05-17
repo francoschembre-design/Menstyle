@@ -2,20 +2,24 @@
 // =========================================================
 // MenStyle - Conexión a la base de datos
 // =========================================================
-// EDITAR estas credenciales antes de subir al VPS.
+// Lee variables de entorno de Railway en producción.
+// En local (XAMPP/Laragon) usa los fallbacks.
+//
+// Variables Railway:
+//   MYSQLHOST, MYSQLUSER, MYSQLPASSWORD, MYSQLDATABASE, MYSQLPORT
 // =========================================================
 
 require_once __DIR__ . '/config.php';
 
-// Credenciales locales (XAMPP por defecto). En producción reemplazar.
-define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'menstyle');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+define('DB_HOST', getenv('MYSQLHOST')     ?: '127.0.0.1');
+define('DB_USER', getenv('MYSQLUSER')     ?: 'root');
+define('DB_PASS', getenv('MYSQLPASSWORD') ?: '');
+define('DB_NAME', getenv('MYSQLDATABASE') ?: 'menstyle');
+define('DB_PORT', getenv('MYSQLPORT')     ?: '3306');
 
 try {
     $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
         [
@@ -26,5 +30,6 @@ try {
     );
 } catch (PDOException $e) {
     http_response_code(500);
+    error_log('[MenStyle DB] ' . $e->getMessage());
     die('Error de conexión a la base de datos. Contacte al administrador.');
 }
